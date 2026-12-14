@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Setup Agentic AI Windows (Hermes Agent + 9Router + Telegram)</title>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --surface-muted: #f2f0e8;
+      --border: #e3e0d5;
+      --border-strong: #cbc6b8;
+      --text: #1c1b18;
+      --text-muted: #5c5950;
+      --text-subtle: #858074;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-border: #f59e0b;
+      --code-bg: #18181b;
+      --code-text: #f4f4f5;
+      --code-muted: #a1a1aa;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121210;
+      --surface: #1a1a17;
+      --surface-muted: #22221e;
+      --border: #2c2c26;
+      --border-strong: #3d3d35;
+      --text: #edece6;
+      --text-muted: #a6a398;
+      --text-subtle: #78756c;
+      --accent: #f59e0b;
+      --accent-soft: #292010;
+      --accent-border: #92400e;
+      --code-bg: #0c0c0b;
+      --code-text: #e4e4e7;
+      --code-muted: #71717a;
+      --success: #4ade80;
+      --success-soft: #102618;
+      --danger: #f87171;
+      --danger-soft: #2a1212;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .topbar-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.38rem 0.75rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr);
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      padding: 2rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+      max-height: calc(100vh - 5.5rem);
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-count {
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+
+    .progress-track {
+      height: 5px;
+      background: var(--surface-muted);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .nav-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      margin: 0 0 0.6rem;
+    }
+
+    .toc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .toc a {
+      display: block;
+      padding: 0.48rem 0 0.48rem 0.9rem;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .toc li:not(:last-child) a {
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .toc a:hover {
+      color: var(--text);
+    }
+
+    .toc a.active {
+      color: var(--text);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    /* Main Content */
+    .content {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .doc-header {
+      padding-bottom: 2rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 0;
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin: 0 0 0.85rem;
+      font-weight: 700;
+    }
+
+    .doc-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin: 0 0 1.25rem;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      font-family: var(--font-mono);
+    }
+
+    section {
+      padding-bottom: 2.25rem;
+      margin-bottom: 0;
+      border-bottom: 2px solid var(--border);
+      scroll-margin-top: 4.5rem;
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    h2 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.25rem;
+      padding: 0.85rem 0;
+      border-bottom: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    h3 {
+      font-size: 1.04rem;
+      margin: 1.5rem 0 0.55rem;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0 0 0.9rem;
+    }
+
+    .content p,
+    .content li,
+    .callout {
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 1rem;
+      padding-left: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    ol.substeps {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    ol.substeps > li {
+      margin-bottom: 0.65rem;
+    }
+
+    .substep-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+
+    /* Step Check Toggle */
+    .step-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.28rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .step-check input {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .step-check.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Architecture Diagram */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      margin-top: 0.75rem;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 3px solid var(--border-strong);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.1rem 0;
+      font-size: 0.92rem;
+    }
+
+    .callout-title {
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .callout.warn {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .callout.warn .callout-title {
+      color: var(--danger);
+    }
+
+    .callout.tip {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .callout.tip .callout-title {
+      color: var(--accent);
+    }
+
+    /* Tabs */
+    .tab-group {
+      margin: 1rem 0 1.25rem;
+    }
+
+    .tab-bar {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.42rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+    }
+
+    .tab-btn:last-child {
+      border-right: none;
+    }
+
+    .tab-btn.active {
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-weight: 600;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      margin: 0.75rem 0 1.1rem;
+      overflow: hidden;
+    }
+
+    .tab-group .code-wrap {
+      margin-top: 0;
+      border-top-left-radius: 0;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--code-muted);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Windows PowerShell Output Window */
+    .ps-window {
+      background: #012456;
+      color: #eeedf0;
+      border: 1px solid #1b3a6b;
+      border-radius: var(--radius);
+      margin: 0.75rem 0 1.25rem;
+      overflow: hidden;
+    }
+
+    .ps-titlebar {
+      background: #1f1f1f;
+      color: #e4e4e7;
+      padding: 0.45rem 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid #303030;
+      user-select: none;
+    }
+
+    .ps-badge {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.06rem 0.32rem;
+      border-radius: 3px;
+    }
+
+    .ps-window pre {
+      font-size: 0.8rem;
+      line-height: 1.48;
+      padding: 0.95rem 1.05rem;
+    }
+
+    /* Telegram UI Text Mockup */
+    .tg-window {
+      background: #0e1621;
+      color: #f5f5f5;
+      border: 1px solid #1f2c3a;
+      border-radius: var(--radius);
+      margin: 0.75rem 0 1.25rem;
+      overflow: hidden;
+      max-width: 460px;
+      font-family: var(--font-sans);
+    }
+
+    .tg-header {
+      background: #17212b;
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid #1f2c3a;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .tg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #3b9c5e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .tg-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .tg-sub {
+      font-size: 0.72rem;
+      color: #7f91a4;
+    }
+
+    .tg-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    .tg-msg {
+      background: #182533;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      max-width: 90%;
+      align-self: flex-start;
+      line-height: 1.45;
+    }
+
+    .tg-msg.out {
+      background: #5b4598;
+      align-self: flex-end;
+    }
+
+    .tg-mention {
+      color: #6ab2f2;
+    }
+
+    .tg-time {
+      font-size: 0.68rem;
+      color: #8b9bb0;
+      margin-left: 0.45rem;
+    }
+
+    .tg-btn {
+      background: #22303f;
+      border: 1px solid #2b3c4e;
+      color: #ffffff;
+      text-align: center;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      max-width: 90%;
+    }
+
+    .tg-notice {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d1d5db;
+      font-size: 0.74rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 12px;
+      text-align: center;
+      margin: 0.15rem 0;
+    }
+
+    .tg-quote {
+      border-left: 2px solid #6ab2f2;
+      background: rgba(106, 178, 242, 0.08);
+      padding: 0.3rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.45rem;
+      font-size: 0.78rem;
+    }
+
+    .tg-quote-author {
+      color: #6ab2f2;
+      font-weight: 600;
+      display: block;
+    }
+
+    .tg-msg code {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #f5f5f5;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Prompt examples */
+    .prompt-list {
+      display: grid;
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+
+    .prompt-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.7rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .prompt-item span {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .btn-mini {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--border-strong);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.5rem;
+        padding: 1.5rem 1.25rem 3.5rem;
+      }
+
+      .toc a {
+        font-size: 0.86rem;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1.25rem 1rem 3rem;
+      }
+
+      .toc a {
+        white-space: normal;
+        font-size: 0.94rem;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+        display: none;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1.25rem;
+      }
+
+      .sidebar.open {
+        display: block;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+      }
+
+      .topbar-title {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">Setup Agentic AI di Windows dengan Hermes Agent &amp; 9Router</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-ghost menu-toggle" id="menuToggle" type="button">Daftar Isi</button>
+      <button class="btn-ghost" id="themeToggle" type="button">Mode Gelap</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="progress-box">
+        <div class="progress-header">
+          <span>Progres Setup</span>
+          <span class="progress-count" id="progressText">0 / 6</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <p class="nav-label">Daftar Isi</p>
+      <ul class="toc" id="toc">
+        <li><a href="#readme">README</a></li>
+        <li><a href="#kenapa-agent">Kenapa Pakai AI Agent?</a></li>
+        <li><a href="#arsitektur">Arsitektur &amp; Konsep</a></li>
+        <li><a href="#prasyarat">Prasyarat Sistem</a></li>
+        <li><a href="#langkah-1">1. Install Hermes Agent (PowerShell)</a></li>
+        <li><a href="#langkah-2">2. Hubungkan ke Telegram</a></li>
+        <li><a href="#langkah-3">3. Install 9Router</a></li>
+        <li><a href="#langkah-4">4. Provider OpenCode Free &amp; Combo</a></li>
+        <li><a href="#langkah-5">5. Sambungkan Hermes ke 9Router</a></li>
+        <li><a href="#langkah-6">6. Uji Akses File PC &amp; Model</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div class="doc-header">
+        <h1>Setup Agentic AI di Windows (Native PowerShell) dengan Hermes Agent &amp; 9Router</h1>
+        <p class="doc-lead">
+          Panduan langkah demi langkah membangun asisten AI otonom langsung di Windows menggunakan PowerShell, hemat biaya token lewat 9Router, dan bisa dikendalikan penuh dari HP melalui Telegram untuk mengakses file maupun menjalankan perintah di PC.
+        </p>
+        <div class="meta-row">
+          <span>Written by diyarayaaa with Alyssa</span>
+          <span>Referensi: David Alfa Sunarna</span>
+          <span>Stack: Windows PowerShell + Hermes Agent + 9Router + Telegram</span>
+        </div>
+      </div>
+
+      <section id="readme">
+        <h2>README</h2>
+        <p>
+          Panduan tertulis ini disusun dan diadaptasi mengikuti alur video tutorial YouTube milik <strong>Bang David Alfa Sunarna</strong> yang berjudul <em>&ldquo;TUTORIAL PASANG AI AGENT MURAH MERIAH (HERMES AGENT + 9ROUTER)&rdquo;</em>, lalu diadaptasi 100% ke versi <strong>Native Windows (PowerShell)</strong> agar bisa langsung dijalankan di PC Windows Anda tanpa perlu sewa VPS atau setup Linux/WSL2.
+        </p>
+        <p>
+          <strong>Sumber Video Asli:</strong><br />
+          <a href="https://youtu.be/HVGQULc853Y?si=dT3QncTc8qVv_Vf-" target="_blank" rel="noopener noreferrer">https://youtu.be/HVGQULc853Y?si=dT3QncTc8qVv_Vf-</a>
+        </p>
+        <div class="callout tip">
+          <span class="callout-title">Ucapan Terima Kasih</span>
+          Terima kasih banyak kepada <strong>Bang David Alfa Sunarna</strong> yang sudah membagikan ilmu, arsitektur, dan tutorial praktis setup Hermes Agent + 9Router secara terbuka dan mudah dipahami. Semoga karya dan kontennya terus bermanfaat bagi banyak orang!
+        </div>
+      </section>
+
+      <section id="kenapa-agent">
+        <h2>Kenapa Harus Pakai AI Agent?</h2>
+        <p>
+          Banyak yang bertanya: <em>&ldquo;Kenapa repot-repot pasang AI Agent, kenapa tidak langsung pakai ChatGPT atau Gemini saja?&rdquo;</em>. Jawabannya sederhana: <strong>ChatGPT/Gemini adalah chatbot konsultan</strong> yang hanya memberi jawaban teks di layar, sedangkan <strong>AI Agent (Hermes) adalah asisten yang benar-benar duduk di depan PC Anda</strong> dan langsung mengerjakan tugasnya.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Aspek</th>
+              <th>Chatbot Biasa (ChatGPT / Gemini)</th>
+              <th>AI Agent (Hermes + 9Router)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Akses File PC</td>
+              <td>Tidak bisa menyentuh file di komputer Anda; Anda harus upload file satu per satu secara manual.</td>
+              <td>Bisa langsung membuka folder Windows, mencari dokumen, membaca, mengedit, dan merapikan file di PC dari HP lewat Telegram.</td>
+            </tr>
+            <tr>
+              <td>Eksekusi Perintah</td>
+              <td>Hanya memberi teks atau potongan kode; Anda sendiri yang harus copy-paste dan menjalankannya.</td>
+              <td>Memiliki <em>tools</em> untuk menjalankan perintah PowerShell langsung, membuat script/file, hingga tugas terjadwal otomatis.</td>
+            </tr>
+            <tr>
+              <td>Memori &amp; Skill</td>
+              <td>Terbatas di dalam sesi/akun cloud penyedia masing-masing.</td>
+              <td>Menyimpan memori dan <em>skill</em> kerja secara lokal di PC Anda, sehingga semakin terbiasa dengan proyek Anda.</td>
+            </tr>
+            <tr>
+              <td>Pilihan Model AI</td>
+              <td>Terkunci pada satu penyedia saja (OpenAI saja atau Google saja).</td>
+              <td>Bebas ganti atau gabungkan banyak model (gratis lewat OpenCode Free/NVIDIA maupun berbayar) dalam 1 bot via 9Router.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout tip">
+          <span class="callout-title">Kapan Pakai yang Mana?</span>
+          Untuk sekadar tanya-jawab, brainstorming, atau menulis teks cepat, ChatGPT atau Gemini biasa sudah cukup. Namun jika Anda ingin AI yang bisa <strong>mengakses PC dari jarak jauh dan bekerja langsung di file serta terminal komputer Anda</strong>, di situlah AI Agent dibutuhkan.
+        </div>
+      </section>
+
+      <section id="arsitektur">
+        <h2>Arsitektur &amp; Konsep Kerja</h2>
+        <p>
+          <strong>Hermes Agent</strong> (open-source buatan Nous Research) adalah framework AI agent yang memiliki memori antar-sesi, kemampuan membuat <em>skill</em> sendiri, serta akses langsung ke file dan terminal PowerShell Windows Anda. Sedangkan <strong>9Router</strong> adalah proxy lokal open-source yang mengatur dan merotasi permintaan ke berbagai provider AI agar tidak terkena batas limit (<em>rate limit</em>).
+        </p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 680 120" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram alur Telegram ke Hermes Agent ke 9Router">
+            <style>
+              .box { fill: var(--surface-muted); stroke: var(--border-strong); stroke-width: 1.2; rx: 6; }
+              .label { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; fill: var(--text); text-anchor: middle; }
+              .sub { font-family: sans-serif; font-size: 10.5px; fill: var(--text-muted); text-anchor: middle; }
+              .arrow { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+            </style>
+            <defs>
+              <marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <polygon points="0 0, 7 3.5, 0 7" fill="var(--accent)" />
+              </marker>
+            </defs>
+
+            <rect x="10" y="25" width="140" height="70" class="box" />
+            <text x="80" y="55" class="label">HP (Telegram)</text>
+            <text x="80" y="74" class="sub">Kirim perintah &amp; file</text>
+
+            <line x1="150" y1="60" x2="188" y2="60" class="arrow" marker-end="url(#ah)" />
+
+            <rect x="195" y="25" width="155" height="70" class="box" />
+            <text x="272" y="55" class="label">Hermes Agent</text>
+            <text x="272" y="74" class="sub">Akses file &amp; PowerShell</text>
+
+            <line x1="350" y1="60" x2="388" y2="60" class="arrow" marker-end="url(#ah)" />
+
+            <rect x="395" y="25" width="135" height="70" class="box" />
+            <text x="462" y="55" class="label">9Router</text>
+            <text x="462" y="74" class="sub">localhost:20128/v1</text>
+
+            <line x1="530" y1="60" x2="563" y2="60" class="arrow" marker-end="url(#ah)" />
+
+            <rect x="570" y="25" width="100" height="70" class="box" />
+            <text x="620" y="55" class="label">Model AI</text>
+            <text x="620" y="74" class="sub">Tier 1 / 2 / 3</text>
+          </svg>
+          <div class="diagram-caption">Semua proses eksekusi file terjadi langsung di Windows Anda melalui PowerShell.</div>
+        </div>
+
+        <div class="callout tip">
+          <span class="callout-title">Adaptasi dari Video: Windows Native vs VPS</span>
+          Di video aslinya, Bang David menggunakan <strong>VPS Hostinger (Ubuntu)</strong> agar bot menyala 24 jam nonstop. Karena target panduan ini adalah <strong>mengakses seluruh file di PC Windows Anda lewat HP</strong> tanpa ribet setup Linux/WSL2, instalasi dijalankan 100% native di Windows PowerShell. Pastikan PC dalam keadaan menyala (tidak sleep) saat ingin diakses dari luar.
+        </div>
+      </section>
+
+      <section id="prasyarat">
+        <h2>Prasyarat Sistem</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Komponen</th>
+              <th>Kebutuhan Minimum</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sistem Operasi</td>
+              <td>Windows 10 / Windows 11 (64-bit)</td>
+              <td>Menggunakan <strong>Windows PowerShell</strong> langsung, tanpa perlu install WSL2 atau Virtual Machine. Git &amp; Python (<code>uv</code>) otomatis dipasang oleh installer Hermes.</td>
+            </tr>
+            <tr>
+              <td>Node.js</td>
+              <td>Node.js v18+ (untuk menjalankan 9Router)</td>
+              <td>Cek dengan <code>node -v</code>. 9Router versi terbaru sudah memiliki fitur bawaan <strong>Hide to Tray (Background)</strong> di Windows.</td>
+            </tr>
+            <tr>
+              <td>Telegram</td>
+              <td>Akun aktif di HP</td>
+              <td>Untuk membuat bot dan mengontrol PC dari mana saja.</td>
+            </tr>
+            <tr>
+              <td>Akun Provider (Opsional)</td>
+              <td>Tidak wajib di awal</td>
+              <td>Saat setup awal bisa langsung pakai mode gratis bawaan Hermes, lalu provider tambahan (OpenCode Free, NVIDIA NIM, Cloudflare) diatur di 9Router.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout tip">
+          <span class="callout-title">Cek &amp; Install Node.js (Jika Belum Terpasang)</span>
+          <p style="margin-bottom: 0.45rem;">
+            9Router membutuhkan <strong>Node.js</strong> (beserta <code>npm</code>). Cek dulu di PowerShell dengan perintah <code>node -v</code>. Jika muncul error <em>not recognized</em>, pasang Node.js LTS lewat PowerShell berikut (atau download installer dari <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">nodejs.org</a>), lalu <strong>tutup dan buka ulang PowerShell</strong>:
+          </p>
+          <div class="code-wrap" style="margin: 0.4rem 0 0;">
+            <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+            <pre><code>winget install OpenJS.NodeJS.LTS</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="langkah-1" data-step="1">
+        <h2>
+          <span>1. Install &amp; Quick Setup Hermes Agent (PowerShell)</span>
+          <label class="step-check"><input type="checkbox" class="step-box" data-step="1" /> Selesai</label>
+        </h2>
+        <p>
+          Sesuai alur di video, kita pasang <strong>Hermes Agent</strong> terlebih dahulu. Buka <strong>Windows PowerShell</strong> (disarankan <em>Run as Administrator</em>), lalu ikuti langkah-langkah berikut:
+        </p>
+
+        <ol class="substeps">
+          <li>
+            <span class="substep-num">1.1</span><strong>Jalankan skrip instalasi:</strong>
+            <p style="margin-top: 0.35rem;">Buka Windows PowerShell, tempel perintah di bawah ini lalu tekan <strong>Enter</strong>. Skrip ini otomatis memasang Git, Python (<code>uv</code>), dan perintah <code>hermes</code> ke sistem Windows Anda:</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>iex (irm https://hermes-agent.nousresearch.com/install.ps1)</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">1.2</span><strong>How do you want to power Hermes?</strong>
+            <p style="margin-top: 0.35rem;">Tekan <strong>Enter</strong> untuk memilih <strong>1. Free, start now &mdash; no account, no API key</strong>. Opsi ini membuat Hermes langsung siap dipakai tanpa perlu login akun atau API key dulu (nanti di Langkah 5 baru kita hubungkan ke 9Router).</p>
+          </li>
+          <li>
+            <span class="substep-num">1.3</span><strong>Help improve Hermes?</strong>
+            <p style="margin-top: 0.35rem;">Tekan <strong>Enter</strong> untuk memilih <strong>2. No thanks</strong> agar metrik/telemetri tidak dikirim ke server Nous.</p>
+          </li>
+          <li>
+            <span class="substep-num">1.4</span><strong>Run Hermes in the background at login? [Y/n]: y</strong>
+            <p style="margin-top: 0.35rem;">Ketik <code>y</code> lalu tekan <strong>Enter</strong> agar Windows otomatis membuat <em>Scheduled Task</em> (<code>Hermes_Gateway</code>) sehingga Hermes selalu siap di background setiap kali Anda login ke Windows, termasuk untuk koneksi Telegram dari HP.</p>
+          </li>
+        </ol>
+
+        <p>Berikut contoh lengkap tampilan output PowerShell dari langkah 1.1&ndash;1.4 di atas:</p>
+        <div class="ps-window">
+          <div class="ps-titlebar"><span class="ps-badge">&gt;_</span><span>Windows PowerShell</span></div>
+          <pre><code>PS C:\Windows\system32&gt; iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+
++---------------------------------------------------------+
+|             * Hermes Agent Installer                    |
++---------------------------------------------------------+
+|  An open source AI agent by Nous Research.              |
++---------------------------------------------------------+
+
+-&gt; installing git 2.56.1+1 (win32-x64)
+[OK] prerequisites ok (git)
+-&gt; Installing the latest stable release (v1.0.4); -Channel main follows every commit
+[OK] Hermes Agent cloned
+-&gt; downloading uv 0.13.5 (win32-x64)
+[OK] bootstrap Python ready; PM prepares the dependency environment
+[OK] dependencies installed
+[OK] config prepared in C:\Users\im-not-diyarayaaa\AppData\Local\hermes
+[OK] app products and hermes command ready
+[OK] hermes command installed at C:\Users\im-not-diyarayaaa\AppData\Local\hermes\bin
+
+┌─────────────────────────────────────────────────────────┐
+│             ☤ Hermes Agent Setup Wizard                │
+├─────────────────────────────────────────────────────────┤
+│  Let's configure your Hermes Agent installation.       │
+│  Press Ctrl+C at any time to exit.                     │
+└─────────────────────────────────────────────────────────┘
+
+  How do you want to power Hermes?
+  Select by number, Enter to confirm.
+
+  (●)  1. Free, start now — no account, no API key
+  (○)  2. Sign in to Nous Portal — 300+ models + web, image, browser tools
+  (○)  3. Use my own API key or a subscription (ChatGPT, OpenCode Go, …)
+  (○)  4. Full setup — walk through every provider, tool &amp; option yourself
+  (○)  5. Blank Slate — everything off except the bare minimum; opt in to each capability
+
+  Choice [default 1]: 1
+
+✓ Free tier ready: nous/welcome. No account or API key needed.
+✓ Applied recommended defaults:
+    Max iterations: 150
+    Compression threshold: 0.50
+    Run `hermes setup agent` later to customize.
+
+✓ Hermes is ready. Model: nous/welcome (free)
+
+  When you want more:
+    hermes model            switch model or provider (your own key, a subscription, local models)
+    hermes setup gateway    chat from Telegram, Discord, Slack, WhatsApp…
+    hermes tools            turn tools on or off
+    hermes desktop          open the desktop app
+    hermes setup            the full wizard, any time
+
+  Start chatting:  hermes
+
+  Help improve Hermes?
+  Select by number, Enter to confirm.
+
+  (○)  1. Share with Nous
+  (●)  2. No thanks
+
+  Choice [default 2]:
+✓ Shared metrics off. Change it any time with `hermes setup telemetry`.
+Run Hermes in the background at login? Routines and phone connections work without opening Hermes. [Y/n]: y
+✓ Created Scheduled Task 'Hermes_Gateway'
+  Task script: C:\Users\im-not-diyarayaaa\AppData\Local\hermes\gateway-service\Hermes_Gateway.cmd
+ℹ Gateway auto-start installed for Windows login.
+✓ Gateway started via direct spawn (PID: 1508)
+
+Next steps:
+  hermes gateway status                      # Check status
+  type C:\Users\im-not-diyarayaaa\AppData\Local\hermes\logs\gateway.log       # View logs
+✓ Gateway already running (PID: 1508)
+✓ Hermes is running in the background (routines and phone connections).
+[OK] Hermes Agent install complete (pinned 3158e0779add50282a6fa69e16e4eb2a26a9a623). Run: hermes
+PS C:\Windows\system32&gt;</code></pre>
+        </div>
+
+      </section>
+
+      <section id="langkah-2" data-step="2">
+        <h2>
+          <span>2. Hubungkan ke Bot Telegram</span>
+          <label class="step-check"><input type="checkbox" class="step-box" data-step="2" /> Selesai</label>
+        </h2>
+        <p>
+          Setelah instalasi Hermes selesai dan kembali ke baris perintah PowerShell, jalankan perintah berikut untuk menghubungkan Hermes ke Telegram agar bisa dikontrol dari HP:
+        </p>
+
+        <ol class="substeps">
+          <li>
+            <span class="substep-num">2.1</span><strong>Jalankan setup gateway:</strong>
+            <p style="margin-top: 0.35rem;">Buka Windows PowerShell, tempel perintah di bawah ini lalu tekan <strong>Enter</strong>:</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>hermes setup gateway</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">2.2</span><strong>Pilih Telegram:</strong>
+            <p style="margin-top: 0.35rem;">Pada daftar platform, ketik <code>21</code> lalu tekan <strong>Enter</strong> untuk mencentang <code>[✓] 21. ✈️ Telegram</code>, kemudian tekan <strong>Enter</strong> sekali lagi untuk konfirmasi.</p>
+          </li>
+          <li>
+            <span class="substep-num">2.3</span><strong>Pilih metode Automatic:</strong>
+            <p style="margin-top: 0.35rem;">Pada pilihan pembuatan bot, tekan <strong>Enter</strong> untuk memilih <strong>[1] Automatic (recommended)</strong>.</p>
+          </li>
+          <li>
+            <span class="substep-num">2.4</span><strong>Scan QR Code &amp; buat bot di Telegram:</strong>
+            <p style="margin-top: 0.35rem;">Scan QR code yang muncul di PowerShell memakai HP (atau buka tautan <code>https://t.me/NousHostedHermesBot?start=...</code>). Di chat <strong>NousHostedHermesBot</strong>:</p>
+            <ul>
+              <li>Tekan <strong>Start</strong> &rarr; ketuk tombol <strong>Create bot</strong>, lalu buat nama dan username bot Anda (contoh: <code>@user001_bot</code>).</li>
+              <li>Setelah bot selesai dibuat, ketuk tombol <strong>Connect this bot</strong>.</li>
+            </ul>
+            <p style="margin-top: 0.75rem; margin-bottom: 0.4rem;">Tampilan alur di chat Telegram <strong>NousHostedHermesBot</strong> (setelah scan QR):</p>
+            <div class="tg-window">
+              <div class="tg-header">
+                <div class="tg-avatar">N</div>
+                <div>
+                  <div class="tg-name">NousHostedHermesBot</div>
+                  <div class="tg-sub">bot</div>
+                </div>
+              </div>
+              <div class="tg-body">
+                <div class="tg-msg out">/start <span class="tg-time">23:42 ✓✓</span></div>
+                <div class="tg-msg">Create your Hermes bot. You can change its name and username. Setup: xxxxxx. <span class="tg-time">23:42</span></div>
+                <div class="tg-btn">Create bot</div>
+                <div class="tg-notice">Anda membuat bot user001, yang dikelola oleh NousHostedHermesBot.</div>
+                <div class="tg-msg">Connect <span class="tg-mention">@user001_bot</span> to your Hermes setup (xxxxxx)? Then return to Hermes to save. <span class="tg-time">23:43</span></div>
+                <div class="tg-btn">Connect this bot</div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">2.5</span><strong>Izinkan akun Telegram Anda:</strong>
+            <p style="margin-top: 0.35rem;">Kembali ke PowerShell hingga muncul <code>✓ Bot created successfully!</code> dan terdeteksi User ID Anda. Pada pertanyaan <em>Allow this Telegram account to use the bot?</em>, tekan <strong>Enter</strong> untuk memilih <strong>1. Yes</strong>.</p>
+          </li>
+          <li>
+            <span class="substep-num">2.6</span><strong>Additional allowed user IDs (optional):</strong>
+            <p style="margin-top: 0.35rem;">Langsung tekan <strong>Enter</strong> (biarkan kosong, kecuali jika ingin memberi akses ke akun Telegram lain).</p>
+          </li>
+          <li>
+            <span class="substep-num">2.7</span><strong>Use your user ID as the home channel?</strong>
+            <p style="margin-top: 0.35rem;">Tekan <strong>Enter</strong> untuk memilih <strong>1. Yes</strong> agar hasil tugas dan notifikasi Hermes dikirim langsung ke chat Telegram pribadi Anda.</p>
+          </li>
+          <li>
+            <span class="substep-num">2.8</span><strong>Restart the gateway to pick up changes?</strong>
+            <p style="margin-top: 0.35rem;">Tekan <strong>Enter</strong> untuk memilih <strong>1. Yes</strong> hingga muncul <code>✓ Messaging Platforms (Gateway) configuration complete!</code>.</p>
+          </li>
+        </ol>
+
+        <p>Berikut contoh lengkap tampilan output PowerShell dari langkah 2.1&ndash;2.8 di atas:</p>
+        <div class="ps-window">
+          <div class="ps-titlebar"><span class="ps-badge">&gt;_</span><span>Windows PowerShell</span></div>
+          <pre><code>PS C:\Windows\system32&gt; hermes setup gateway
+
+┌─────────────────────────────────────────────────────────┐
+│     ☤ Hermes Setup — Messaging Platforms (Gateway)      │
+└─────────────────────────────────────────────────────────┘
+
+◆ Messaging Platforms
+  Connect to messaging platforms to chat with Hermes from anywhere.
+  Toggle with Space, confirm with Enter.
+
+
+  Select platforms to configure:
+  Toggle by number, Enter to confirm.
+
+  [ ]  1. 💬 Mattermost  (not configured)
+  [ ]  2. 📲 Push (Hermes Agent)  (not configured)
+  [ ]  3. 🐧 QQ Bot  (not configured)
+  [ ]  4. 💬 Weixin / WeChat  (not configured)
+  [ ]  5. 🧩 A2A  (not configured)
+  [ ]  6. 💬 BlueBubbles (iMessage)  (not configured)
+  [ ]  7. 🐝 Buzz  (not configured)
+  [ ]  8. 🎮 Discord  (not configured)
+  [ ]  9. 📧 Email  (not configured)
+  [ ] 10. 💬 Google Chat  (not configured)
+  [ ] 11. 💬 IRC  (not configured)
+  [ ] 12. 💚 LINE  (not configured)
+  [ ] 13. 🔔 ntfy  (not configured)
+  [ ] 14. 📱 iMessage via Photon  (not configured)
+  [ ] 15. 🔔 Raft  (not configured)
+  [ ] 16. 📡 Signal  (not configured)
+  [ ] 17. 🔒 SimpleX Chat  (not configured)
+  [ ] 18. 💼 Slack  (not configured)
+  [ ] 19. 📱 SMS (Twilio)  (not configured)
+  [ ] 20. 💼 Microsoft Teams  (not configured)
+  [ ] 21. ✈️ Telegram  (not configured)
+  [ ] 22. 💬 WhatsApp  (not configured)
+  [ ] 23. 📱 WhatsApp Business (Cloud)  (not configured)
+  [ ] 24. 📦 feishu  (not installed · official)
+  [ ] 25. 📦 homeassistant  (not installed · official)
+  [ ] 26. 📦 Stream  (not installed · verified)
+  [ ] 27. 📦 xchat  (not installed · official)
+
+  Toggle # (or Enter to confirm): 21
+
+  [ ]  1. 💬 Mattermost  (not configured)
+  [ ]  2. 📲 Push (Hermes Agent)  (not configured)
+  [ ]  3. 🐧 QQ Bot  (not configured)
+  [ ]  4. 💬 Weixin / WeChat  (not configured)
+  [ ]  5. 🧩 A2A  (not configured)
+  [ ]  6. 💬 BlueBubbles (iMessage)  (not configured)
+  [ ]  7. 🐝 Buzz  (not configured)
+  [ ]  8. 🎮 Discord  (not configured)
+  [ ]  9. 📧 Email  (not configured)
+  [ ] 10. 💬 Google Chat  (not configured)
+  [ ] 11. 💬 IRC  (not configured)
+  [ ] 12. 💚 LINE  (not configured)
+  [ ] 13. 🔔 ntfy  (not configured)
+  [ ] 14. 📱 iMessage via Photon  (not configured)
+  [ ] 15. 🔔 Raft  (not configured)
+  [ ] 16. 📡 Signal  (not configured)
+  [ ] 17. 🔒 SimpleX Chat  (not configured)
+  [ ] 18. 💼 Slack  (not configured)
+  [ ] 19. 📱 SMS (Twilio)  (not configured)
+  [ ] 20. 💼 Microsoft Teams  (not configured)
+  [✓] 21. ✈️ Telegram  (not configured)
+  [ ] 22. 💬 WhatsApp  (not configured)
+  [ ] 23. 📱 WhatsApp Business (Cloud)  (not configured)
+  [ ] 24. 📦 feishu  (not installed · official)
+  [ ] 25. 📦 homeassistant  (not installed · official)
+  [ ] 26. 📦 Stream  (not installed · verified)
+  [ ] 27. 📦 xchat  (not installed · official)
+
+  Toggle # (or Enter to confirm):
+
+◆ Telegram
+  How would you like to create your Telegram bot?
+
+    [1] Automatic (recommended)
+        Scan a QR code → confirm in Telegram → done.
+        No token copy-paste needed.
+
+    [2] Manual
+        Create a bot via @BotFather yourself and paste the token.
+
+Choice [1/2] [1]:
+
+  Contacting Hermes Telegram onboarding service: https://setup.hermes-agent.nousresearch.com
+  ✓ Pairing created
+  Rendering QR code...
+
+  Scan this QR code with your phone, or open the link below:
+
+█▀▀▀▀▀▀▀██▀▀▀█▀▀████▀█▀▀███▀▀▀▀▀▀▀█
+█ █▀▀▀█ ██▀▀ ▄█ █▄▄█▀█▀ ███ █▀▀▀█ █
+█ █   █ █ █ ▄▀▀▄▄  █▀▀ ▀ ▄█ █   █ █
+█ ▀▀▀▀▀ █▀▄ █▀▄ █ █ █ ▄▀█ █ ▀▀▀▀▀ █
+█▀▀███▀▀▀█ ▀█ ▄▀  ▀▄▀█▀ ▄▄███▀▀████
+█▀█ ▀█▄▀█▀▀▄▀▀█▄ ▀▄▀▄▀█▄▄█ █▄ ▀▄ ██
+██ ▀█▀█▀▀█▀ ▄█▀  ▄██▀▀██▀▀▄▀ ▄█▄▀▀█
+█▄█▄ █▀▀  ▄▄█▄    ▀ ▄▄▄▀▄▀▄▄ ▀██ ▄█
+█▄█ █▄▄▀█▀█▀█ ▄  █▀▀█ █▀▀  █ ██▄▀▄█
+██▀▄▄█ ▀▄ █▀█▀▀▀  ▀█ ▄▀▄▀▀▀█▄█▄█▄ █
+█ ▀▀ ▀ ▀▄▄█▄ ██▄  ▀ ▀ ███▀▀█  █▄▀██
+█ ▄ ▄██▀ █▄▀█▄ ▀ ▀▀▀▄▄▄▀▄█▀▀█▄ █ ██
+█ ▀ ▄▀ ▀█▀▄█▀  █ ▄██▀▄█▄▀▀   ▀▄▄▀██
+█▀▀▀▀▀▀▀█ ▀▀▀▀██ ▄██▄▄█▄▀ █▀█ ▄ ▀▄█
+█ █▀▀▀█ █▄   ███▄▄▀▄▄ █▀▄ ▀▀▀ █▄▀ █
+█ █   █ ██ ▀▀▄▄▄  ▄  ▄▀▄█ ▄██  █  █
+█ ▀▀▀▀▀ █ █ █ ▄▀▄█▀████▀ ▀▀▀▄▀▄▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+
+  Link: https://t.me/NousHostedHermesBot?start=pair_xxxxxxxxxxxx
+  When Telegram opens, tap 'Create Bot' to confirm.
+  (You can edit the bot display name before confirming)
+
+  ✓ Bot created successfully!
+✓ Telegram token saved
+
+  🔒 Security: Restrict who can use your bot
+     To find your Telegram user ID:
+     1. Message @userinfobot on Telegram
+     2. It will reply with your numeric ID (e.g., 123456789)
+
+✓ Detected your Telegram user ID: 123456789
+
+  Allow this Telegram account to use the bot?
+  Select by number, Enter to confirm.
+
+  (●)  1. Yes
+  (○)  2. No
+
+  Choice [default 1]:
+Additional allowed user IDs (comma-separated, optional):
+✓ Telegram allowlist configured - only listed users can use the bot
+
+  📬 Home Channel: where Hermes delivers cron job results,
+     cross-platform messages, and notifications.
+     For Telegram DMs, this is your user ID (same as above).
+
+  Use your user ID (123456789) as the home channel?
+  Select by number, Enter to confirm.
+
+  (●)  1. Yes
+  (○)  2. No
+
+  Choice [default 1]:
+✓ Telegram home channel set to 123456789
+
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Messaging platforms configured!
+
+
+    Restart the gateway to pick up changes?
+  Select by number, Enter to confirm.
+
+  (●)  1. Yes
+  (○)  2. No
+
+  Choice [default 1]:
+✓ Gateway stopped (drained cleanly)
+✓ Gateway started via direct spawn (PID: 10344)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Messaging Platforms (Gateway) configuration complete!
+PS C:\Windows\system32&gt;</code></pre>
+        </div>
+
+        <div class="callout warn">
+          <span class="callout-title">Keamanan Akses PC</span>
+          Pastikan hanya <strong>Telegram User ID</strong> Anda sendiri yang masuk ke daftar izin (<em>allowlist</em>) pada langkah <strong>2.5&ndash;2.6</strong>, dan jangan masukkan bot ke grup publik. Karena berjalan di PC pribadi, siapa pun yang diizinkan chat ke bot ini dapat membaca file dan menjalankan perintah di komputer Anda.
+        </div>
+
+        <p><strong>Verifikasi Koneksi Gateway:</strong> Buka bot Telegram Anda dan tekan <strong>Start</strong> (<code>/start</code>). Jika muncul notifikasi <code>♻️ Gateway online — Hermes is back and ready.</code>, artinya jembatan <strong>Telegram &harr; PC Windows sudah berhasil aktif!</strong> <em>(Catatan: Jika Anda langsung mengirim chat seperti <code>Halo</code> saat ini dan muncul pesan <code>Something went wrong</code>, itu wajar karena kita belum menghubungkan model AI dari <strong>9Router</strong>—mari lanjut ke Langkah 3.)</em></p>
+
+        <div class="tg-window">
+          <div class="tg-header">
+            <div class="tg-avatar" style="background: #4b7bec;">U1</div>
+            <div>
+              <div class="tg-name">user001</div>
+              <div class="tg-sub">bot</div>
+            </div>
+          </div>
+          <div class="tg-body">
+            <div class="tg-msg out">/start <span class="tg-time">23:44 ✓✓</span></div>
+            <div class="tg-msg">♻️ Gateway online &mdash; Hermes is back and ready. <span class="tg-time">00:01</span></div>
+            <div class="tg-msg out">Halo <span class="tg-time">00:11 ✓✓</span></div>
+            <div class="tg-msg">
+              <div class="tg-quote">
+                <span class="tg-quote-author">user001_owner</span>
+                Halo
+              </div>
+              ⚠️ Something went wrong and I couldn't finish this reply.<br />
+              Use <span class="tg-mention">/retry</span> to try again, or <span class="tg-mention">/new</span> to start a fresh conversation. Technical details are in the gateway log (<code>hermes logs</code>).<br /><br />
+              This turn did not complete. Some actions may already have run; verify their effects before resending. <span class="tg-time">00:12</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="langkah-3" data-step="3">
+        <h2>
+          <span>3. Install 9Router &amp; Jalankan di Background</span>
+          <label class="step-check"><input type="checkbox" class="step-box" data-step="3" /> Selesai</label>
+        </h2>
+        <p>
+          Sekarang kita pasang <strong>9Router</strong> sebagai pengganti Nous Portal agar bisa memakai model gratis (<em>Tier 3</em>) maupun model berbayar hemat tanpa terikat satu penyedia saja. <em>(Pastikan Node.js v18+ sudah terpasang sesuai bagian Prasyarat Sistem di atas.)</em>
+        </p>
+
+        <ol class="substeps">
+          <li>
+            <span class="substep-num">3.1</span><strong>Izinkan eksekusi skrip PowerShell (jika belum):</strong>
+            <p style="margin-top: 0.35rem;">Agar perintah <code>npm</code> tidak terblokir error <em>running scripts is disabled on this system</em>, jalankan perintah ini di PowerShell lalu ketik <code>Y</code> dan tekan <strong>Enter</strong>:</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">3.2</span><strong>Install 9Router secara global:</strong>
+            <p style="margin-top: 0.35rem;">Jalankan perintah berikut di PowerShell (atau gunakan tab <code>npx</code> jika tidak ingin menginstal permanen):</p>
+            <div class="tab-group" data-tabs="r9" style="margin-top: 0.6rem;">
+              <div class="tab-bar">
+                <button class="tab-btn active" type="button" data-target="r9-npm">npm (Windows PowerShell)</button>
+                <button class="tab-btn" type="button" data-target="r9-npx">npx (Tanpa Install)</button>
+              </div>
+
+              <div class="tab-panel active" id="r9-npm">
+                <div class="code-wrap">
+                  <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+                  <pre><code>npm install -g 9router</code></pre>
+                </div>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: -0.4rem;">
+                  Jika muncul peringatan <em>allow-scripts</em> saat instalasi global, izinkan dengan: <code>npm config set allow-scripts=9router --location=user</code> lalu ulangi <code>npm install -g 9router</code>.
+                </p>
+              </div>
+
+              <div class="tab-panel" id="r9-npx">
+                <div class="code-wrap">
+                  <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+                  <pre><code>npx 9router</code></pre>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">3.3</span><strong>Jalankan 9Router:</strong>
+            <p style="margin-top: 0.35rem;">Ketik perintah di bawah ini di PowerShell hingga muncul menu antarmuka bawaan 9Router (<code>Choose Interface</code>):</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>9router</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">3.4</span><strong>Hide to Tray (Background):</strong>
+            <p style="margin-top: 0.35rem;">Pada menu 9Router di PowerShell, pilih <strong>Hide to Tray (Background)</strong> agar 9Router tetap berjalan di System Tray Windows dan jendela PowerShell bisa ditutup (<em>close</em>).</p>
+          </li>
+          <li>
+            <span class="substep-num">3.5</span><strong>Buka Web UI &amp; login awal:</strong>
+            <p style="margin-top: 0.35rem;">Buka browser, masukkan alamat di bawah ini lalu login menggunakan password bawaan 9Router yaitu <code>123456</code>:</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>url dashboard 9router</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>http://localhost:20128</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">3.6</span><strong>Ganti password demi keamanan:</strong>
+            <p style="margin-top: 0.35rem;">Setelah masuk dashboard, klik menu <strong>Settings</strong> di sidebar kiri, scroll ke bawah hingga menemukan bagian <strong>Security</strong>, isi <em>New Password</em> dan konfirmasinya, lalu klik <strong>Set Password</strong>.</p>
+          </li>
+        </ol>
+
+        <p>Berikut contoh lengkap tampilan output PowerShell dari langkah 3.1&ndash;3.4 di atas:</p>
+        <div class="ps-window">
+          <div class="ps-titlebar"><span class="ps-badge">&gt;_</span><span>Windows PowerShell</span></div>
+          <pre><code>PS C:\Windows\system32&gt; Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+Execution Policy Change
+The execution policy helps protect you from scripts that you do not trust...
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "N"): y
+PS C:\Windows\system32&gt; npm install -g 9router
+
+added 11 packages in 30s
+npm warn allow-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn allow-scripts   9router@0.6.2 (postinstall: node hooks/postinstall.js)
+npm warn allow-scripts
+npm warn allow-scripts Run `npm install -g --allow-scripts=9router` to allow these scripts once, or `npm config set allow-scripts=9router --location=user` to allow them for all global installs.
+PS C:\Windows\system32&gt; npm config set allow-scripts=9router --location=user
+PS C:\Windows\system32&gt; npm install -g 9router
+
+changed 11 packages in 10s
+PS C:\Windows\system32&gt; 9router
+
+========================================
+  Choose Interface (v0.6.2)
+  🚀 Server: http://localhost:20128
+========================================
+
+    Web UI (Open in Browser)
+    Terminal UI (Interactive CLI)
+&gt; Hide to Tray (Background)
+    Exit
+
+⏳ Starting background process... (tray icon will appear in ~3s)
+🔔 9Router is now running in background (PID: 6236)
+   Server: http://localhost:20128
+
+💡 You can close this terminal. Right-click tray icon to quit.
+
+PS C:\Windows\system32&gt;</code></pre>
+        </div>
+      </section>
+
+      <section id="langkah-4" data-step="4">
+        <h2>
+          <span>4. Setup Provider OpenCode Free &amp; Buat Combo</span>
+          <label class="step-check"><input type="checkbox" class="step-box" data-step="4" /> Selesai</label>
+        </h2>
+        <p>
+          Di dashboard 9Router, kita siapkan provider gratis (<em>Free Tier Providers</em>) lalu menggabungkannya ke dalam satu <strong>Combo</strong>.
+        </p>
+
+        <ol class="substeps">
+          <li>
+            <span class="substep-num">4.1</span><strong>Buat API Key Khusus Hermes (<code>Endpoint &amp; Key</code>):</strong>
+            <p style="margin-top: 0.4rem;">Klik menu <strong>Endpoint &amp; Key</strong> di sidebar kiri dashboard 9Router, lalu klik tombol <strong>Create API Key</strong> dan isi kolom berikut:</p>
+            <ul>
+              <li><strong>Key Name:</strong> Nama penanda agar mudah dikenali, isi misalnya <code>Hermes Agent</code> atau <code>hermes</code>.</li>
+              <li><strong>Usage limit:</strong> Batas maksimal pemakaian kuota/biaya untuk key ini. Untuk pemakaian pribadi di PC sendiri, <strong>biarkan kosong</strong> (<em>No usage limit</em>).</li>
+              <li><strong>Expires:</strong> Masa berlaku key (<code>Never</code>, <code>7 days</code>, <code>30 days</code>, <code>90 days</code>, atau <code>Custom date</code>). Pilih <strong><code>Never</code></strong> supaya bot Telegram tidak tiba-tiba berhenti bekerja karena key kedaluwarsa.</li>
+            </ul>
+            <p>Setelah dibuat, klik <strong>Copy</strong> pada API Key tersebut untuk dipakai di Langkah 5.</p>
+          </li>
+          <li>
+            <span class="substep-num">4.2</span><strong>Aktifkan OpenCode Free &amp; Provider Gratis Lain (<code>Providers</code>):</strong>
+            <ul>
+              <li>Klik menu <strong>Providers</strong> di sidebar kiri dashboard 9Router.</li>
+              <li>Gulir ke bagian <strong>Free Tier Providers</strong>. Kartu <strong>OpenCode Free</strong> secara bawaan sudah berstatus hijau <strong>Ready</strong> dan siap dipakai.</li>
+              <li>(Opsional) Tambahkan provider gratis lain sebagai cadangan agar tidak mudah terkena limit, misalnya <strong>NVIDIA NIM</strong> (gratis untuk developer member) atau <strong>Cloudflare</strong> (API Token + Account ID).</li>
+            </ul>
+          </li>
+          <li>
+            <span class="substep-num">4.3</span><strong>Buat Combo (<code>Combo &amp; Vision Adapter</code>):</strong>
+            <p style="margin-top: 0.4rem;"><strong>Combo</strong> menggabungkan beberapa model ke dalam satu nama virtual. Jika satu model kena limit atau error, 9Router otomatis memindahkan permintaan ke model lain.</p>
+            <ul>
+              <li>Klik menu <strong>Combo &amp; Vision Adapter</strong> di sidebar kiri dashboard 9Router.</li>
+              <li>Klik <strong>+ Create Combo</strong> dan beri nama yang mudah diingat (contoh: <code>hermes-combo</code> atau <code>free-combo</code>).</li>
+              <li>Tambahkan 2&ndash;3 model gratis pilihan Anda (misalnya model dari <strong>OpenCode Free</strong>, <strong>NVIDIA NIM</strong>, atau <strong>OpenRouter Free</strong>), lalu klik <strong>Save</strong>.</li>
+              <li>Setelah tersimpan, pilih strategi rotasinya pada kartu combo tersebut:
+                <ul>
+                  <li><strong>Fallback:</strong> Memakai model urutan pertama terus-menerus, baru pindah ke urutan kedua/ketiga jika terkena limit.</li>
+                  <li><strong>Round Robin:</strong> Memutar pemakaian model secara bergantian agar beban terbagi rata.</li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <section id="langkah-5" data-step="5">
+        <h2>
+          <span>5. Sambungkan Hermes ke 9Router</span>
+          <label class="step-check"><input type="checkbox" class="step-box" data-step="5" /> Selesai</label>
+        </h2>
+        <p>
+          Sekarang kita pindahkan otak Hermes Agent dari Nous Portal ke <strong>9Router</strong> dan <strong>Combo</strong> yang baru saja dibuat:
+        </p>
+
+        <ol class="substeps">
+          <li>
+            <span class="substep-num">5.1</span><strong>Jalankan wizard setup Hermes:</strong>
+            <p style="margin-top: 0.35rem;">Buka kembali PowerShell, lalu jalankan perintah berikut untuk mengubah provider model Hermes:</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>powershell</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>hermes setup</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">5.2</span><strong>Pilih provider <code>custom (direct API)</code>:</strong>
+            <p style="margin-top: 0.35rem;">Pada daftar <em>Inference Provider</em>, ketik angka <strong><code>33</code></strong> (<code>custom (direct API)</code>) lalu tekan <strong>Enter</strong>.</p>
+          </li>
+          <li>
+            <span class="substep-num">5.3</span><strong>Masukkan API Base URL &amp; API Key 9Router:</strong>
+            <p style="margin-top: 0.35rem;">Pada <code>API base URL</code>, tempel alamat endpoint 9Router berikut lalu tekan <strong>Enter</strong>:</p>
+            <div class="code-wrap">
+              <div class="code-header"><span>url</span><button class="copy-btn" type="button">Salin</button></div>
+              <pre><code>http://localhost:20128/v1</code></pre>
+            </div>
+            <p style="margin-top: 0.35rem;">Kemudian pada <code>API key [optional]</code>, tempel <strong>API Key</strong> yang sudah Anda salin dari menu <em>Endpoint &amp; Key</em> di dashboard 9Router (tampilannya akan tersensor sebagai <code>***</code>), lalu tekan <strong>Enter</strong>.</p>
+          </li>
+          <li>
+            <span class="substep-num">5.4</span><strong>Pilih API compatibility mode:</strong>
+            <p style="margin-top: 0.35rem;">Setelah endpoint terverifikasi, pada pertanyaan <em>Select API compatibility mode</em>, tekan <strong>Enter</strong> saja untuk memilih default <strong><code>1. Auto-detect</code></strong>.</p>
+          </li>
+          <li>
+            <span class="substep-num">5.5</span><strong>Pilih Combo model dari 9Router:</strong>
+            <p style="margin-top: 0.35rem;">Hermes akan menampilkan daftar model yang tersedia. Combo yang Anda buat di Langkah 4 (misalnya <code>hermes-free-combo</code>) biasanya muncul di nomor urut <strong><code>1</code></strong>. Ketik <strong><code>1</code></strong> (atau ketik nama combo Anda) lalu tekan <strong>Enter</strong>.</p>
+          </li>
+          <li>
+            <span class="substep-num">5.6</span><strong>Konfirmasi Context Length, Display Name &amp; Reasoning Effort:</strong>
+            <p style="margin-top: 0.35rem;">
+              &bull; Pada <code>Context length in tokens [leave blank for auto-detect]</code>, tekan <strong>Enter</strong> (tunggu beberapa detik hingga terdeteksi otomatis).<br />
+              &bull; Pada <code>Display name [Local (localhost:20128)]</code>, tekan <strong>Enter</strong>.<br />
+              &bull; Pada <em>Select reasoning effort</em>, tekan <strong>Enter</strong> untuk memakai default <code>3. medium</code> (atau pilih <code>5. xhigh</code> jika ingin penalaran lebih dalam).
+            </p>
+          </li>
+          <li>
+            <span class="substep-num">5.7</span><strong>Pertahankan Terminal Backend &amp; Telegram, lalu Restart Gateway:</strong>
+            <p style="margin-top: 0.35rem;">
+              &bull; Pada <em>Terminal Backend</em>, tekan <strong>Enter</strong> untuk mempertahankan <code>7. Keep current (local)</code>.<br />
+              &bull; Pada <em>Messaging Platforms</em>, pastikan <code>[✓] 21. Telegram (configured)</code> tetap tercentang, tekan <strong>Enter</strong>, lalu pilih <code>No</code> saat ditanya <em>Reconfigure Telegram?</em>.<br />
+              &bull; Saat muncul pertanyaan <em>Restart the gateway to pick up changes?</em>, pilih <strong><code>1. Yes</code></strong> agar bot Telegram langsung memakai model baru dari 9Router.
+            </p>
+          </li>
+          <li>
+            <span class="substep-num">5.8</span><strong>Selesaikan Tool Configuration:</strong>
+            <p style="margin-top: 0.35rem;">Pada menu <em>Hermes Tool Configuration</em>, ketik <strong><code>6</code></strong> (<code>Done</code>) lalu tekan <strong>Enter</strong> hingga muncul <code>✓ Setup Complete!</code>. (Jika Anda sempat tidak sengaja menekan Enter pada opsi <code>1. Configure CLI</code>, cukup tekan Enter lagi untuk kembali ke menu utama, lalu pilih <code>6. Done</code>.)</p>
+          </li>
+        </ol>
+
+        <div class="callout tip">
+          <span class="callout-title">Pastikan Gateway Sudah Restart</span>
+          Jika di akhir wizard Anda sempat terlewat memilih <code>No</code> pada <em>Restart the gateway</em>, cukup jalankan perintah <code>hermes gateway restart</code> di PowerShell sebelum menguji bot di Telegram.
+        </div>
+
+        <p>Berikut contoh lengkap tampilan output PowerShell dari langkah 5.1&ndash;5.8 di atas:</p>
+
+        <div class="ps-window">
+          <div class="ps-titlebar"><span class="ps-badge">&gt;_</span><span>Windows PowerShell</span></div>
+          <pre><code>PS C:\Windows\system32&gt; hermes setup
+
+┌─────────────────────────────────────────────────────────┐
+│             ☤ Hermes Agent Setup Wizard                │
+├─────────────────────────────────────────────────────────┤
+│  Let's configure your Hermes Agent installation.       │
+│  Press Ctrl+C at any time to exit.                     │
+└─────────────────────────────────────────────────────────┘
+
+
+◆ Reconfigure
+✓ You already have Hermes configured.
+  Running the full wizard — each prompt shows your current value.
+...
+
+◆ Inference Provider
+  Choose how to connect to your main chat model.
+
+  Select provider:
+  Select by number, Enter to confirm.
+
+  (●)  1. Nous · free tier  ← currently active
+  ...
+  (○) 33. custom (direct API)
+  ...
+
+  Choice [default 1]: 33
+
+Custom OpenAI-compatible endpoint configuration:
+
+API base URL [e.g. https://api.example.com/v1]: http://localhost:20128/v1
+API key [optional]: ***********************************
+Verified endpoint via http://localhost:20128/v1/models (1000 model(s) visible)
+
+Select API compatibility mode:
+  1. Auto-detect [current]
+     Use Hermes URL heuristics; best for standard OpenAI-compatible endpoints.
+  2. Chat Completions
+  3. Responses / Codex
+  4. Anthropic Messages
+Choice [1-4, Enter to keep current/detected]:
+  API mode: auto-detect
+  Available models:
+    1. hermes-free-combo
+    2. alicode-intl/qwen3.5-plus
+    ...
+    1000. zai/glm-5
+
+  Select model [1-1000] or type name: 1
+Context length in tokens [leave blank for auto-detect]:
+Display name [Local (localhost:20128)]:
+  Context length auto-detected: 262.1K tokens
+  API key saved to .env as HERMES_CUSTOM_LOCALHOST_20128_XXXXXXXX_API_KEY
+Default model set to: hermes-free-combo (via http://localhost:20128/v1)
+  💾 Saved to custom providers as "Local (localhost:20128)" (edit in config.yaml)
+
+  Select reasoning effort:
+  (○)  1. minimal
+  (○)  2. low
+  (●)  3. medium  ← currently in use
+  ...
+  Choice [default 3]:
+
+Reasoning effort set to: medium
+
+◆ Terminal Backend
+  (●)  7. Keep current (local)
+  Choice [default 7]:
+
+  Keeping current backend: local
+
+◆ Messaging Platforms
+  [✓] 21. ✈️ Telegram  (configured)
+  Toggle # (or Enter to confirm):
+
+  Reconfigure Telegram? → No
+  Restart the gateway to pick up changes? → 1. Yes
+✓ Gateway stopped (drained cleanly)
+✓ Gateway started via direct spawn
+
+◆ Hermes Tool Configuration
+  (○)  6. Done
+  Choice [default 1]: 6
+
+✓ Setup Complete!
+PS C:\Windows\system32&gt;</code></pre>
+        </div>
+      </section>
+
+      <section id="langkah-6" data-step="6">
+        <h2>
+          <span>6. Uji Akses File PC &amp; Catatan Pemilihan Model</span>
+          <label class="step-check"><input type="checkbox" class="step-box" data-step="6" /> Selesai</label>
+        </h2>
+        <p>
+          Buka bot Telegram Anda di HP, lalu uji apakah Hermes sudah memakai model dari 9Router dan bisa membaca file Windows Anda secara langsung:
+        </p>
+
+        <ol class="substeps">
+          <li>
+            <span class="substep-num">6.1</span><strong>Pastikan Hermes sudah memakai model dari 9Router:</strong>
+            <p style="margin-top: 0.35rem;">Kirim pesan berikut ke bot Telegram Anda. Jika berhasil, Hermes akan membalas bahwa sesi berjalan memakai nama Combo Anda (misalnya <code>hermes-free-combo</code>) melalui penyedia kustom:</p>
+            <div class="prompt-list" style="margin: 0.5rem 0;">
+              <div class="prompt-item">
+                <span>Sekarang kamu pakai model apa?</span>
+                <button class="btn-mini copy-prompt" type="button">Salin</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">6.2</span><strong>Uji akses folder &amp; file PC Windows:</strong>
+            <p style="margin-top: 0.35rem;">Kirim perintah untuk membaca direktori Windows Anda secara langsung dari HP (atau minta merangkum file tertentu di Desktop/Documents):</p>
+            <div class="prompt-list" style="margin: 0.5rem 0;">
+              <div class="prompt-item">
+                <span>Cek direktori kerja saat ini dan tampilkan daftar folder di desktop</span>
+                <button class="btn-mini copy-prompt" type="button">Salin</button>
+              </div>
+              <div class="prompt-item">
+                <span>Baca file catatan.txt di C:\Users\NamaUser\Desktop dan buatkan ringkasannya dalam 5 poin.</span>
+                <button class="btn-mini copy-prompt" type="button">Salin</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="substep-num">6.3</span><strong>Atur agar PC tidak masuk mode Sleep:</strong>
+            <p style="margin-top: 0.35rem;">Buka <strong>Settings &rarr; System &rarr; Power &amp; battery</strong> di Windows, lalu atur opsi <em>Put my device to sleep after</em> menjadi <strong>Never</strong> saat terhubung ke listrik, supaya bot Telegram tetap aktif selama PC menyala.</p>
+          </li>
+        </ol>
+
+        <p>Berikut contoh tampilan hasil uji coba sukses di chat Telegram:</p>
+
+        <div class="tg-window">
+          <div class="tg-header">
+            <div class="tg-avatar">H</div>
+            <div>
+              <div class="tg-name">@user001_bot</div>
+              <div class="tg-sub">bot</div>
+            </div>
+          </div>
+          <div class="tg-body">
+            <div class="tg-msg out">
+              Sekarang kamu pakai model apa?
+              <span class="tg-time">02:00 &check;&check;</span>
+            </div>
+            <div class="tg-msg">
+              <div class="tg-quote">
+                <div class="tg-quote-author">Anda</div>
+                Sekarang kamu pakai model apa?
+              </div>
+              Saya Hermes, agen dari Nous Research. Sesi ini berjalan dengan model <code>hermes-free-combo</code> lewat penyedia kustom yang dikonfigurasi di instalasi Anda. Detail konfigurasi model bisa dilihat di <code>config.yaml</code> profil Anda kalau ingin tahu persisnya.
+              <span class="tg-time">02:00</span>
+            </div>
+            <div class="tg-msg out">
+              Cek direktori kerja saat ini dan tampilkan daftar folder di desktop
+              <span class="tg-time">02:01 &check;&check;</span>
+            </div>
+            <div class="tg-msg">
+              <div class="tg-quote">
+                <div class="tg-quote-author">Anda</div>
+                Cek direktori kerja saat ini dan tampilkan daf...
+              </div>
+              <strong>Direktori kerja saat ini:</strong> <code>C:\Users\NamaUser</code><br /><br />
+              <strong>Folder di Desktop (2):</strong><br />
+              - <code>hermes/</code><br />
+              - <code>setup-hermes/</code><br /><br />
+              Selain itu ada beberapa file &amp; shortcut lain di Desktop Anda.
+              <span class="tg-time">02:01</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <span class="callout-title">Jika Muncul Error HTTP 400: Model is unavailable</span>
+          Saat memakai model gratis di 9Router, terkadang salah satu model sedang penuh/down di server penyedianya. Cukup buka menu <strong>Combos</strong> di <code>http://localhost:20128</code>, tambahkan lebih banyak model gratis (misalnya dari OpenCode Free / NVIDIA NIM) ke dalam <code>hermes-free-combo</code> dengan strategi <strong>Fallback</strong>, lalu klik <strong>Save</strong> (tidak perlu restart Hermes).
+        </div>
+
+        <div class="callout tip">
+          <span class="callout-title">Catatan Pemilihan Model (Tier 1 / 2 / 3)</span>
+          <p style="margin-bottom: 0.45rem;">
+            Berdasarkan pengujian di video Bang David, pemilihan tier model di 9Router sangat memengaruhi kecepatan dan kualitas hasil:
+          </p>
+          <ul style="margin-bottom: 0;">
+            <li><strong>Tier 3 (Gratis &mdash; OpenCode Free, NVIDIA NIM, OpenRouter Free):</strong> Sangat cocok untuk belajar, eksperimen, dan tugas ringan (baca/ringkas file PC). Kelemahannya: respons cenderung lebih lambat dan sesekali butuh tuning combo jika ada provider yang lambat/error.</li>
+            <li><strong>Tier 2 (Berbayar Murah &mdash; GLM, MiniMax, Kimi):</strong> Biaya bulanan jauh lebih terjangkau dibanding subscription barat, dengan kecepatan dan kestabilan jauh lebih baik.</li>
+            <li><strong>Tier 1 (Subscription &mdash; Claude Code, Codex, Gemini, Copilot):</strong> Pilihan terbaik jika dipakai untuk pekerjaan serius/profesional yang butuh respons cepat dan iterasi kompleks.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting Umum</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Masalah</th>
+              <th>Penyebab Umum</th>
+              <th>Solusi Cepat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Error Execution Policy saat jalankan skrip PowerShell</td>
+              <td>Windows membatasi eksekusi skrip PowerShell secara default.</td>
+              <td>Jalankan <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code> di PowerShell, lalu ulangi instalasi.</td>
+            </tr>
+            <tr>
+              <td>Bot Telegram tidak membalas setelah ganti ke 9Router</td>
+              <td>9Router belum berjalan di background, atau gateway Hermes belum di-restart.</td>
+              <td>Pastikan 9Router aktif di System Tray / dapat diakses di <code>http://localhost:20128</code>, lalu jalankan <code>hermes gateway restart</code>.</td>
+            </tr>
+            <tr>
+              <td>Muncul error <code>HTTP 400: Model is unavailable</code> di Telegram</td>
+              <td>Model gratis yang dipasang di dalam Combo 9Router sedang penuh/down di server penyedianya.</td>
+              <td>Buka menu <strong>Combos</strong> di <code>http://localhost:20128</code>, tambahkan beberapa model gratis cadangan (misalnya dari OpenCode Free / NVIDIA NIM) dengan strategi <strong>Fallback</strong>, lalu klik <strong>Save</strong>.</td>
+            </tr>
+            <tr>
+              <td>Tidak bisa login Web UI 9Router dengan password default <code>123456</code></td>
+              <td>Bug hash password awal pada versi tertentu 9Router.</td>
+              <td>Cek deskripsi/komentar GitHub 9Router untuk one-liner reset password di database SQLite lokal (<code>~/.9router</code>), lalu login ulang dan segera ganti password.</td>
+            </tr>
+            <tr>
+              <td>Respons bot sangat lambat atau stuck</td>
+              <td>Salah satu model gratis di Combo sedang antre atau error.</td>
+              <td>Buka menu <em>Usage</em> di 9Router untuk melihat model mana yang bermasalah, matikan provider tersebut dari Combo, atau tambahkan provider cadangan lain.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="kontak">
+        <h2>Kontak</h2>
+        <p>
+          Jika ada langkah yang masih membingungkan, error saat praktik di Windows, atau ingin berdiskusi lebih lanjut seputar panduan ini, silakan hubungi melalui salah satu kontak berikut:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Kontak</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span style="display:inline-flex; align-items:center; gap:0.5rem;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                  <span>GitHub</span>
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                  <a href="https://github.com/diyarayaaa" target="_blank" rel="noopener noreferrer">https://github.com/diyarayaaa</a>
+                  <button class="btn-mini copy-prompt" type="button" data-copy="https://github.com/diyarayaaa">Salin</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span style="display:inline-flex; align-items:center; gap:0.5rem;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <span>Email</span>
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                  <a href="mailto:wandiadityaputra25@gmail.com">wandiadityaputra25@gmail.com</a>
+                  <button class="btn-mini copy-prompt" type="button" data-copy="wandiadityaputra25@gmail.com">Salin</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span style="display:inline-flex; align-items:center; gap:0.5rem;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                  <span>Telegram</span>
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                  <a href="https://t.me/diyarastilllearn" target="_blank" rel="noopener noreferrer">@diyarastilllearn</a>
+                  <button class="btn-mini copy-prompt" type="button" data-copy="@diyarastilllearn">Salin</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        <span>Written by <strong>diyarayaaa</strong> with <strong>Alyssa</strong> &bull; Hermes Agent + 9Router</span>
+        <span id="resetProgress" style="cursor:pointer; text-decoration:underline;">Reset Progres Checklist</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const savedTheme = localStorage.getItem("guide_theme");
+      if (savedTheme === "dark") {
+        root.setAttribute("data-theme", "dark");
+        themeBtn.textContent = "Mode Terang";
+      }
+
+      themeBtn.addEventListener("click", () => {
+        const isDark = root.getAttribute("data-theme") === "dark";
+        root.setAttribute("data-theme", isDark ? "light" : "dark");
+        themeBtn.textContent = isDark ? "Mode Gelap" : "Mode Terang";
+        localStorage.setItem("guide_theme", isDark ? "light" : "dark");
+      });
+
+      // Mobile TOC toggle
+      const menuBtn = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      menuBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-group").forEach((group) => {
+        const btns = group.querySelectorAll(".tab-btn");
+        const panels = group.querySelectorAll(".tab-panel");
+        btns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            btns.forEach((b) => b.classList.remove("active"));
+            panels.forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            const target = document.getElementById(btn.dataset.target);
+            if (target) target.classList.add("active");
+          });
+        });
+      });
+
+      // Copy code blocks
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.closest(".code-wrap").querySelector("pre").innerText;
+          try {
+            await navigator.clipboard.writeText(code);
+            const orig = btn.textContent;
+            btn.textContent = "Tersalin";
+            setTimeout(() => (btn.textContent = orig), 1500);
+          } catch (_) {
+            btn.textContent = "Gagal";
+          }
+        });
+      });
+
+      // Copy sample prompts & contact items
+      document.querySelectorAll(".copy-prompt").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.dataset.copy || btn.previousElementSibling.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = "Tersalin";
+            setTimeout(() => (btn.textContent = orig), 1500);
+          } catch (_) {}
+        });
+      });
+
+      // Progress checklist persistence
+      const boxes = document.querySelectorAll(".step-box");
+      const progressText = document.getElementById("progressText");
+      const progressBar = document.getElementById("progressBar");
+      const savedSteps = JSON.parse(localStorage.getItem("guide_steps") || "{}");
+
+      function updateProgress() {
+        let doneCount = 0;
+        const state = {};
+        boxes.forEach((box) => {
+          const label = box.closest(".step-check");
+          if (box.checked) {
+            doneCount++;
+            label.classList.add("done");
+          } else {
+            label.classList.remove("done");
+          }
+          state[box.dataset.step] = box.checked;
+        });
+        progressText.textContent = `${doneCount} / ${boxes.length}`;
+        progressBar.style.width = `${(doneCount / boxes.length) * 100}%`;
+        localStorage.setItem("guide_steps", JSON.stringify(state));
+      }
+
+      boxes.forEach((box) => {
+        if (savedSteps[box.dataset.step]) box.checked = true;
+        box.addEventListener("change", updateProgress);
+      });
+      updateProgress();
+
+      document.getElementById("resetProgress").addEventListener("click", () => {
+        boxes.forEach((b) => (b.checked = false));
+        updateProgress();
+      });
+
+      // Scrollspy for TOC
+      const tocLinks = document.querySelectorAll("#toc a");
+      const sections = Array.from(tocLinks).map((a) =>
+        document.querySelector(a.getAttribute("href"))
+      );
+
+      function onScroll() {
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+        const pos = window.scrollY + 110;
+        let current = 0;
+        if (atBottom) {
+          current = sections.length - 1;
+        } else {
+          sections.forEach((sec, idx) => {
+            if (sec && sec.offsetTop <= pos) current = idx;
+          });
+        }
+        tocLinks.forEach((link, idx) => {
+          link.classList.toggle("active", idx === current);
+        });
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
