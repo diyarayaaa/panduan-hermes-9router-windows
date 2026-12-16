@@ -782,6 +782,41 @@
       gap: 0.75rem;
     }
 
+    .back-to-top {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 50;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.5rem 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .back-to-top:hover {
+      background: var(--surface-muted);
+      border-color: var(--accent);
+    }
+
     @media (max-width: 1024px) {
       .layout {
         grid-template-columns: 280px minmax(0, 1fr);
@@ -828,6 +863,11 @@
 
       .topbar-title {
         font-size: 1rem;
+      }
+
+      .back-to-top {
+        right: 1rem;
+        bottom: 1rem;
       }
     }
   </style>
@@ -1956,6 +1996,8 @@ PS C:\Windows\system32&gt;</code></pre>
     </main>
   </div>
 
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Kembali ke atas">&uarr; Ke Atas</button>
+
   <script>
     (function () {
       const root = document.documentElement;
@@ -2079,7 +2121,14 @@ PS C:\Windows\system32&gt;</code></pre>
         tocLinks.forEach((link, idx) => {
           link.classList.toggle("active", idx === current);
         });
+        backToTopBtn.classList.toggle("visible", window.scrollY > 360);
       }
+
+      const backToTopBtn = document.getElementById("backToTop");
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
     })();
